@@ -20,7 +20,7 @@ def _is_safe_next(target):
 def _home_for(user):
     if user.role == "resident":
         return url_for("resident.dashboard")
-    return url_for("home")
+    return url_for("officer.dashboard")
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])

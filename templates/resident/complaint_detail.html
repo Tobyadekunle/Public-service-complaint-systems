@@ -13,6 +13,9 @@
   {% if complaint.resolution_notes %}
   <dt>Resolution</dt><dd>{{ complaint.resolution_notes }}</dd>
   {% endif %}
+  {% if complaint.resolution_evidence %}
+  <dt>Evidence</dt><dd><a href="{{ url_for('files.evidence', filename=complaint.resolution_evidence) }}" target="_blank">View evidence</a></dd>
+  {% endif %}
 </dl>
 <h2>Updates</h2>
 {% if updates %}

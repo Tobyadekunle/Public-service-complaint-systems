@@ -14,6 +14,8 @@
         {% if current_user.role == 'resident' %}
           <a href="{{ url_for('resident.dashboard') }}">My complaints</a>
           <a href="{{ url_for('resident.new_complaint') }}">New complaint</a>
+        {% else %}
+          <a href="{{ url_for('officer.dashboard') }}">Dashboard</a>
         {% endif %}
         <span class="who">{{ current_user.full_name }} ({{ current_user.role }})</span>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline">

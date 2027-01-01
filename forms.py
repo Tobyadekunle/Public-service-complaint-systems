@@ -1,4 +1,5 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileAllowed, FileField
 from wtforms import BooleanField, PasswordField, SelectField, StringField, SubmitField, TextAreaField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationError
 
@@ -34,3 +35,32 @@ class ComplaintForm(FlaskForm):
     location = StringField("Location", validators=[DataRequired(), Length(min=3, max=255)])
     description = TextAreaField("Description", validators=[DataRequired(), Length(min=10, max=5000)])
     submit = SubmitField("Submit complaint")
+
+
+class ActionForm(FlaskForm):
+    """Empty form used only for CSRF protection on simple action buttons."""
+
+
+class UpdateForm(FlaskForm):
+    message = TextAreaField("Update", validators=[DataRequired(), Length(max=2000)])
+    visibility = SelectField(
+        "Visible to",
+        choices=[("Public", "Resident and staff (public)"), ("Internal", "Staff only (internal)")],
+        default="Public",
+    )
+    submit = SubmitField("Post update")
+
+
+class TransferForm(FlaskForm):
+    to_department = SelectField("Transfer to", coerce=int, validators=[DataRequired()])
+    reason = TextAreaField("Reason for transfer", validators=[DataRequired(), Length(min=5, max=1000)])
+    submit = SubmitField("Transfer complaint")
+
+
+class ResolveForm(FlaskForm):
+    notes = TextAreaField("Resolution notes", validators=[DataRequired(), Length(min=5, max=5000)])
+    evidence = FileField(
+        "Evidence (optional, PNG/JPG/PDF, max 5 MB)",
+        validators=[FileAllowed(["png", "jpg", "jpeg", "pdf"], "Only PNG, JPG or PDF files are allowed.")],
+    )
+    submit = SubmitField("Mark as resolved")

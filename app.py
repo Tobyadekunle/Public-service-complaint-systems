@@ -27,7 +27,17 @@ def create_app(config_object=Config):
     from routes.auth import auth_bp
     from routes.resident import resident_bp
     app.register_blueprint(auth_bp)
+    from routes.officer import officer_bp
+    from routes.files import files_bp
+    from services.workflow import is_overdue
     app.register_blueprint(resident_bp)
+    app.register_blueprint(officer_bp)
+    app.register_blueprint(files_bp)
+    app.jinja_env.globals["is_overdue"] = is_overdue
+
+    @app.errorhandler(413)
+    def file_too_large(_error):
+        return "The uploaded file is too large (maximum 5 MB).", 413
 
     @app.route("/")
     def home():

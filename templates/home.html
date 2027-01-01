@@ -3,8 +3,10 @@
 <h1>Public Service Complaint Management System</h1>
 {% if current_user.is_authenticated %}
   <p>Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.role }}).</p>
-  {% if current_user.role != 'resident' %}
-    <p>Officer and administrator dashboards will be added in a later stage.</p>
+  {% if current_user.role == 'resident' %}
+    <p><a class="btn" href="{{ url_for('resident.dashboard') }}">My complaints</a></p>
+  {% else %}
+    <p><a class="btn" href="{{ url_for('officer.dashboard') }}">Go to dashboard</a></p>
   {% endif %}
 {% else %}
   <p>Report road, lighting, drainage, water and building problems and track their resolution.</p>

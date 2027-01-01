@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>{% if current_user.role == 'admin' %}All complaints{% else %}{{ current_user.department.department_name }} complaints{% endif %}</h1>
+<p class="filters">
+  {% for f in filters %}
+    <a class="btn {{ '' if f == selected else 'secondary' }}" href="{{ url_for('officer.dashboard', filter=f) }}">{{ f|capitalize }} ({{ counts[f] }})</a>
+  {% endfor %}
+</p>
+{% if complaints %}
+<table>
+  <thead><tr><th>Reference</th><th>Title</th><th>Category</th><th>Department</th><th>Status</th><th>Deadline (UTC)</th></tr></thead>
+  <tbody>
+  {% for c in complaints %}
+    <tr>
+      <td><a href="{{ url_for('officer.complaint_detail', complaint_id=c.id) }}">{{ c.reference_number }}</a></td>
+      <td>{{ c.title }}</td>
+      <td>{{ c.category }}</td>
+      <td>{{ c.current_department.department_name if c.current_department else '—' }}</td>
+      <td><span class="badge">{{ c.status }}</span></td>
+      <td>{{ c.deadline.strftime('%d %b %Y %H:%M') if c.deadline else '—' }}
+        {% if is_overdue(c) %}<span class="badge overdue">Overdue</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No complaints to show.</p>
+{% endif %}
+{% endblock %}

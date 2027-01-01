@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}{{ complaint.reference_number }}{% endblock %}
+{% block content %}
+<h1>{{ complaint.reference_number }}: {{ complaint.title }}</h1>
+<dl class="details">
+  <dt>Status</dt><dd><span class="badge">{{ complaint.status }}</span>{% if overdue %} <span class="badge overdue">Overdue</span>{% endif %}</dd>
+  <dt>Resident</dt><dd>{{ complaint.resident.full_name }} ({{ complaint.resident.email }})</dd>
+  <dt>Category</dt><dd>{{ complaint.category }}</dd>
+  <dt>Department</dt><dd>{{ complaint.current_department.department_name if complaint.current_department else 'Unassigned' }}</dd>
+  <dt>Location</dt><dd>{{ complaint.location }}</dd>
+  <dt>Submitted</dt><dd>{{ complaint.created_at.strftime('%d %b %Y %H:%M') }} UTC</dd>
+  <dt>Deadline</dt><dd>{{ complaint.deadline.strftime('%d %b %Y %H:%M') + ' UTC' if complaint.deadline else '—' }}</dd>
+  <dt>Description</dt><dd>{{ complaint.description }}</dd>
+  {% if complaint.status == 'Resolved' %}
+  <dt>Resolution</dt><dd>{{ complaint.resolution_notes }}</dd>
+  {% if complaint.resolution_evidence %}
+  <dt>Evidence</dt><dd><a href="{{ url_for('files.evidence', filename=complaint.resolution_evidence) }}" target="_blank">View evidence</a></dd>
+  {% endif %}
+  {% endif %}
+</dl>
+
+<h2>Timeline</h2>
+{% if complaint.updates %}
+<ul class="updates">
+  {% for u in complaint.updates %}
+  <li><strong>{{ u.created_at.strftime('%d %b %Y %H:%M') }}</strong> — {{ u.author.full_name }}
+    <span class="badge {{ 'internal' if u.visibility == 'Internal' else '' }}">{{ u.visibility }}</span><br>{{ u.message }}</li>
+  {% endfor %}
+</ul>
+{% else %}<p>No updates yet.</p>{% endif %}
+
+{% if complaint.transfers %}
+<h2>Transfer history</h2>
+<ul class="updates">
+  {% for t in complaint.transfers %}
+  <li>{{ t.transferred_at.strftime('%d %b %Y %H:%M') }}: {{ t.from_department.department_name }} &rarr; {{ t.to_department.department_name }}
+    by {{ t.officer.full_name }} — {{ t.reason }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if complaint.status != 'Resolved' %}
+<h2>Actions</h2>
+{% if complaint.status != 'In Progress' %}
+<form method="post" action="{{ url_for('officer.start', complaint_id=complaint.id) }}" class="inline">
+  {{ action_form.hidden_tag() }}
+  <button type="submit" class="btn">Start work</button>
+</form>
+{% endif %}
+
+<h3>Post an update</h3>
+<form method="post" action="{{ url_for('officer.post_update', complaint_id=complaint.id) }}" class="card" novalidate>
+  {{ update_form.hidden_tag() }}
+  {{ field(update_form.message, rows=3) }}
+  {{ field(update_form.visibility) }}
+  {{ update_form.submit(class="btn") }}
+</form>
+
+<h3>Transfer to another department</h3>
+<form method="post" action="{{ url_for('officer.transfer', complaint_id=complaint.id) }}" class="card" novalidate>
+  {{ transfer_form.hidden_tag() }}
+  {{ field(transfer_form.to_department) }}
+  {{ field(transfer_form.reason, rows=3) }}
+  {{ transfer_form.submit(class="btn secondary") }}
+</form>
+
+<h3>Resolve</h3>
+<form method="post" action="{{ url_for('officer.resolve', complaint_id=complaint.id) }}" enctype="multipart/form-data" class="card" novalidate>
+  {{ resolve_form.hidden_tag() }}
+  {{ field(resolve_form.notes, rows=4) }}
+  {{ field(resolve_form.evidence) }}
+  {{ resolve_form.submit(class="btn") }}
+</form>
+{% endif %}
+<p><a href="{{ url_for('officer.dashboard') }}">&larr; Back to dashboard</a></p>
+{% endblock %}
