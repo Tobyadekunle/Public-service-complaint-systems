@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Escalations{% endblock %}
+{% block content %}
+<div class="header-row">
+  <h1>Deadline Escalations</h1>
+  <form method="post" action="{{ url_for('admin.run_check') }}" class="inline">
+    {{ action_form.hidden_tag() }}
+    <button type="submit" class="btn">Run escalation check now</button>
+  </form>
+</div>
+
+<p class="filters">
+  {% for f in filters %}
+    <a class="btn {{ '' if f == selected else 'secondary' }}" href="{{ url_for('admin.escalations', filter=f) }}">{{ f|capitalize }} ({{ counts[f] }})</a>
+  {% endfor %}
+</p>
+
+{% if escalations %}
+<table>
+  <thead>
+    <tr>
+      <th>Complaint</th>
+      <th>Title</th>
+      <th>Department</th>
+      <th>Complaint Status</th>
+      <th>Deadline (UTC)</th>
+      <th>Escalated At (UTC)</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for e in escalations %}
+    <tr>
+      <td><a href="{{ url_for('officer.complaint_detail', complaint_id=e.complaint.id) }}">{{ e.complaint.reference_number }}</a></td>
+      <td>{{ e.complaint.title }}</td>
+      <td>{{ e.complaint.current_department.department_name if e.complaint.current_department else 'Unassigned' }}</td>
+      <td><span class="badge">{{ e.complaint.status }}</span></td>
+      <td>{{ e.deadline.strftime('%d %b %Y %H:%M') }}</td>
+      <td>{{ e.escalated_at.strftime('%d %b %Y %H:%M') }}</td>
+      <td><span class="badge {{ 'overdue' if e.status == 'Open' else ('internal' if e.status == 'Acknowledged' else '') }}">{{ e.status }}</span></td>
+      <td>
+        {% if e.status == 'Open' %}
+          <form method="post" action="{{ url_for('admin.acknowledge', escalation_id=e.id, filter=selected) }}" class="inline">
+            {{ action_form.hidden_tag() }}
+            <button type="submit" class="btn small">Acknowledge</button>
+          </form>
+        {% else %}
+          —
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No escalations to show.</p>
+{% endif %}
+{% endblock %}

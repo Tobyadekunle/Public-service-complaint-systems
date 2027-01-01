@@ -46,6 +46,13 @@ def _add_update(complaint, user, message, visibility):
     )
 
 
+def close_open_escalations(complaint):
+    """Close active escalations once the complaint is resolved or moved on."""
+    for escalation in complaint.escalations:
+        if escalation.status in ("Open", "Acknowledged"):
+            escalation.status = "Closed"
+
+
 def add_update(complaint, user, message, visibility="Public"):
     _ensure_open(complaint)
     if visibility not in ("Public", "Internal"):
@@ -96,6 +103,7 @@ def transfer_complaint(complaint, user, to_department_id, reason):
     complaint.current_department_id = target.id
     complaint.status = "Assigned"
     complaint.deadline = compute_deadline()  # new department gets a fresh deadline
+    close_open_escalations(complaint)
     _add_update(complaint, user, public_message, "Public")
     db.session.commit()
 
@@ -106,5 +114,6 @@ def resolve_complaint(complaint, user, notes, evidence_filename=None):
     complaint.resolution_notes = notes
     complaint.resolution_evidence = evidence_filename
     complaint.resolved_at = datetime.now(timezone.utc)
+    close_open_escalations(complaint)
     _add_update(complaint, user, "Your complaint has been resolved.", "Public")
     db.session.commit()

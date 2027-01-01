@@ -10,3 +10,6 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB limit for evidence uploads
+    COMPLAINT_DEADLINE_HOURS = 72
+    ESCALATION_INTERVAL_MINUTES = 5  # how often overdue complaints are checked
+    SCHEDULER_ENABLED = True

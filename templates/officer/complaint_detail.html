@@ -40,6 +40,17 @@
 </ul>
 {% endif %}
 
+{% if complaint.escalations %}
+<h2>Escalation history</h2>
+<ul class="updates">
+  {% for e in complaint.escalations %}
+  <li>{{ e.escalated_at.strftime('%d %b %Y %H:%M') }} UTC — Deadline {{ e.deadline.strftime('%d %b %Y %H:%M') }} UTC missed
+    <span class="badge {{ 'overdue' if e.status == 'Open' else ('internal' if e.status == 'Acknowledged' else '') }}">{{ e.status }}</span>
+    (to {{ e.escalated_to }})</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
 {% if complaint.status != 'Resolved' %}
 <h2>Actions</h2>
 {% if complaint.status != 'In Progress' %}

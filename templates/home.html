@@ -5,6 +5,11 @@
   <p>Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.role }}).</p>
   {% if current_user.role == 'resident' %}
     <p><a class="btn" href="{{ url_for('resident.dashboard') }}">My complaints</a></p>
+  {% elif current_user.role == 'admin' %}
+    <p>
+      <a class="btn" href="{{ url_for('officer.dashboard') }}">Go to dashboard</a>
+      <a class="btn secondary" href="{{ url_for('admin.escalations') }}">View escalations</a>
+    </p>
   {% else %}
     <p><a class="btn" href="{{ url_for('officer.dashboard') }}">Go to dashboard</a></p>
   {% endif %}
