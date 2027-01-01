@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}New complaint{% endblock %}
+{% block content %}
+<h1>Submit a complaint</h1>
+<form method="post" class="card" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.title) }}
+  {{ field(form.category) }}
+  {{ field(form.location, placeholder="Street, landmark or area") }}
+  {{ field(form.description, rows=6) }}
+  {{ form.submit(class="btn") }}
+</form>
+<p>Your complaint is sent automatically to the responsible department based on the category.</p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Public Service Complaint Management System</h1>
+{% if current_user.is_authenticated %}
+  <p>Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.role }}).</p>
+  {% if current_user.role != 'resident' %}
+    <p>Officer and administrator dashboards will be added in a later stage.</p>
+  {% endif %}
+{% else %}
+  <p>Report road, lighting, drainage, water and building problems and track their resolution.</p>
+  <p><a class="btn" href="{{ url_for('auth.register') }}">Create an account</a>
+     <a class="btn secondary" href="{{ url_for('auth.login') }}">Log in</a></p>
+{% endif %}
+{% endblock %}

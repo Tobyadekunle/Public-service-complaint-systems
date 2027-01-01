@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ complaint.reference_number }}{% endblock %}
+{% block content %}
+<h1>{{ complaint.reference_number }}: {{ complaint.title }}</h1>
+<dl class="details">
+  <dt>Status</dt><dd><span class="badge">{{ complaint.status }}</span></dd>
+  <dt>Category</dt><dd>{{ complaint.category }}</dd>
+  <dt>Assigned to</dt><dd>{{ complaint.current_department.department_name if complaint.current_department else 'Awaiting assignment' }}</dd>
+  <dt>Location</dt><dd>{{ complaint.location }}</dd>
+  <dt>Submitted</dt><dd>{{ complaint.created_at.strftime('%d %b %Y %H:%M') }} UTC</dd>
+  <dt>Response deadline</dt><dd>{{ complaint.deadline.strftime('%d %b %Y %H:%M') + ' UTC' if complaint.deadline else '—' }}</dd>
+  <dt>Description</dt><dd>{{ complaint.description }}</dd>
+  {% if complaint.resolution_notes %}
+  <dt>Resolution</dt><dd>{{ complaint.resolution_notes }}</dd>
+  {% endif %}
+</dl>
+<h2>Updates</h2>
+{% if updates %}
+<ul class="updates">
+  {% for u in updates %}
+  <li><strong>{{ u.created_at.strftime('%d %b %Y %H:%M') }}</strong> — {{ u.message }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No updates yet.</p>
+{% endif %}
+<p><a href="{{ url_for('resident.dashboard') }}">&larr; Back to my complaints</a></p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Create a resident account</h1>
+<form method="post" class="card" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.full_name, autocomplete="name") }}
+  {{ field(form.email, autocomplete="email") }}
+  {{ field(form.password, autocomplete="new-password") }}
+  {{ field(form.confirm_password, autocomplete="new-password") }}
+  {{ form.submit(class="btn") }}
+</form>
+<p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+{% endblock %}

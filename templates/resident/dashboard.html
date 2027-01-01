@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My complaints{% endblock %}
+{% block content %}
+<h1>My complaints</h1>
+<p><a class="btn" href="{{ url_for('resident.new_complaint') }}">Submit a new complaint</a></p>
+{% if complaints %}
+<table>
+  <thead><tr><th>Reference</th><th>Title</th><th>Category</th><th>Department</th><th>Status</th><th>Deadline (UTC)</th></tr></thead>
+  <tbody>
+  {% for c in complaints %}
+    <tr>
+      <td><a href="{{ url_for('resident.complaint_detail', complaint_id=c.id) }}">{{ c.reference_number }}</a></td>
+      <td>{{ c.title }}</td>
+      <td>{{ c.category }}</td>
+      <td>{{ c.current_department.department_name if c.current_department else '—' }}</td>
+      <td><span class="badge">{{ c.status }}</span></td>
+      <td>{{ c.deadline.strftime('%d %b %Y %H:%M') if c.deadline else '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>You have not submitted any complaints yet.</p>
+{% endif %}
+{% endblock %}
