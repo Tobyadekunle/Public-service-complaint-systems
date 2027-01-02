@@ -9,6 +9,7 @@
     <p>
       <a class="btn" href="{{ url_for('officer.dashboard') }}">Go to dashboard</a>
       <a class="btn secondary" href="{{ url_for('admin.escalations') }}">View escalations</a>
+      <a class="btn secondary" href="{{ url_for('admin.reports') }}">Reports</a>
     </p>
   {% else %}
     <p><a class="btn" href="{{ url_for('officer.dashboard') }}">Go to dashboard</a></p>

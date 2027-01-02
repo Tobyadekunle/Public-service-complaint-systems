@@ -14,10 +14,14 @@
         {% if current_user.role == 'resident' %}
           <a href="{{ url_for('resident.dashboard') }}">My complaints</a>
           <a href="{{ url_for('resident.new_complaint') }}">New complaint</a>
+          <a href="{{ url_for('resident.track') }}">Track</a>
         {% else %}
           <a href="{{ url_for('officer.dashboard') }}">Dashboard</a>
           {% if current_user.role == 'admin' %}
             <a href="{{ url_for('admin.escalations') }}">Escalations{% if open_escalation_count %} ({{ open_escalation_count }}){% endif %}</a>
+            <a href="{{ url_for('admin.reports') }}">Reports</a>
+            <a href="{{ url_for('admin.departments') }}">Departments</a>
+            <a href="{{ url_for('admin.users') }}">Users</a>
           {% endif %}
         {% endif %}
         <span class="who">{{ current_user.full_name }} ({{ current_user.role }})</span>

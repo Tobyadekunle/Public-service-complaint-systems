@@ -1,7 +1,8 @@
 from functools import wraps
 
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
+from sqlalchemy import func
 
 from forms import ComplaintForm
 from models import Complaint, db
@@ -60,3 +61,19 @@ def complaint_detail(complaint_id):
     return render_template(
         "resident/complaint_detail.html", complaint=complaint, updates=public_updates
     )
+
+
+@resident_bp.route("/track")
+@resident_required
+def track():
+    ref = request.args.get("ref", "").strip()
+    if ref:
+        # Restrict lookup to the signed-in resident so others' references aren't leaked.
+        complaint = Complaint.query.filter(
+            func.upper(Complaint.reference_number) == ref.upper(),
+            Complaint.resident_id == current_user.id,
+        ).first()
+        if complaint is not None:
+            return redirect(url_for("resident.complaint_detail", complaint_id=complaint.id))
+        return render_template("resident/track.html", ref=ref, not_found=True)
+    return render_template("resident/track.html", ref="", not_found=False)

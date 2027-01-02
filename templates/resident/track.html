@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Track a complaint{% endblock %}
+{% block content %}
+<h1>Track a complaint</h1>
+<form method="get" action="{{ url_for('resident.track') }}" class="card">
+  <div class="field">
+    <label for="ref">Reference number</label>
+    <input id="ref" type="text" name="ref" value="{{ ref }}" placeholder="e.g. PSC-2027-0001" required>
+  </div>
+  <button type="submit" class="btn">Track</button>
+</form>
+{% if not_found %}
+<div class="flash danger" style="margin-top: 1rem;">No complaint found with reference <strong>{{ ref }}</strong>.</div>
+{% endif %}
+<p><a href="{{ url_for('resident.dashboard') }}">&larr; Back to my complaints</a></p>
+{% endblock %}

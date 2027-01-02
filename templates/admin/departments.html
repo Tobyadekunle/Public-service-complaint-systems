@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<h1>Departments</h1>
+{% if departments %}
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Description</th>
+      <th>Officers</th>
+      <th>Complaints</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for d in departments %}
+    <tr>
+      <td>{{ d.department_name }}</td>
+      <td>{{ d.description or '—' }}</td>
+      <td>{{ d.users|length }}</td>
+      <td>{{ d.complaints|length }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No departments created yet.</p>
+{% endif %}
+
+<h2>Add a department</h2>
+<form method="post" class="card" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.department_name) }}
+  {{ field(form.description, rows=3) }}
+  {{ form.submit(class="btn") }}
+</form>
+{% endblock %}

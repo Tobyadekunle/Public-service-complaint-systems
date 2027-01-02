@@ -1,7 +1,7 @@
 """Background scheduling of the escalation check."""
 import logging
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -34,7 +34,7 @@ def build_scheduler(app):
         args=[app],
         minutes=app.config.get("ESCALATION_INTERVAL_MINUTES", 5),
         id=JOB_ID,
-        next_run_time=datetime.now(),  # also run once at start-up to catch up
+        next_run_time=datetime.now(timezone.utc),  # also run once at start-up to catch up
         max_instances=1,
         coalesce=True,
         replace_existing=True,

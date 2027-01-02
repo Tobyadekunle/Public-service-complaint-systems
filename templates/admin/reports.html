@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="header-row">
+  <h1>Reports &amp; Analytics</h1>
+  <a class="btn" href="{{ url_for('admin.export_csv') }}">Download CSV</a>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.totals.total }}</div>
+    <div class="stat-label">Total</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.totals.open }}</div>
+    <div class="stat-label">Open</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.totals.overdue }}</div>
+    <div class="stat-label">Overdue</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.totals.resolved }}</div>
+    <div class="stat-label">Resolved</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.totals.active_escalations }}</div>
+    <div class="stat-label">Active escalations</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.totals.transfers }}</div>
+    <div class="stat-label">Transfers</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{% if summary.totals.avg_resolution_hours is not none %}{{ summary.totals.avg_resolution_hours }} hrs{% else %}—{% endif %}</div>
+    <div class="stat-label">Avg resolution</div>
+  </div>
+</div>
+
+{% if summary.totals.unassigned %}
+<p class="flash warning">{{ summary.totals.unassigned }} complaint(s) are currently unassigned.</p>
+{% endif %}
+
+<h2>By Department</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Department</th>
+      <th>Total</th>
+      <th>Open</th>
+      <th>Overdue</th>
+      <th>Resolved</th>
+      <th>Active Escalations</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in summary.departments %}
+    <tr>
+      <td>{{ row.department.department_name }}</td>
+      <td>{{ row.total }}</td>
+      <td>{{ row.open }}</td>
+      <td>{{ row.overdue }}</td>
+      <td>{{ row.resolved }}</td>
+      <td>{{ row.escalations }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>By Category</h2>
+{% if summary.categories %}
+<table>
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Total</th>
+      <th>Open</th>
+      <th>Resolved</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in summary.categories %}
+    <tr>
+      <td>{{ row.category }}</td>
+      <td>{{ row.total }}</td>
+      <td>{{ row.open }}</td>
+      <td>{{ row.resolved }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No complaints yet.</p>
+{% endif %}
+{% endblock %}

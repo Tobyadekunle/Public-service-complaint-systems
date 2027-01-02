@@ -2,7 +2,24 @@
 {% block title %}My complaints{% endblock %}
 {% block content %}
 <h1>My complaints</h1>
-<p><a class="btn" href="{{ url_for('resident.new_complaint') }}">Submit a new complaint</a></p>
+<p>
+  <a class="btn" href="{{ url_for('resident.new_complaint') }}">Submit a new complaint</a>
+  <a class="btn secondary" href="{{ url_for('resident.track') }}">Track by reference</a>
+</p>
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ complaints|length }}</div>
+    <div class="stat-label">Total</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ complaints|rejectattr('status', 'equalto', 'Resolved')|list|length }}</div>
+    <div class="stat-label">Open</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ complaints|selectattr('status', 'equalto', 'Resolved')|list|length }}</div>
+    <div class="stat-label">Resolved</div>
+  </div>
+</div>
 {% if complaints %}
 <table>
   <thead><tr><th>Reference</th><th>Title</th><th>Category</th><th>Department</th><th>Status</th><th>Deadline (UTC)</th></tr></thead>

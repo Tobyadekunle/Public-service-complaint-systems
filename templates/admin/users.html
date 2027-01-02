@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Full name</th>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Department</th>
+      <th>Created (UTC)</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.full_name }}</td>
+      <td>{{ u.email }}</td>
+      <td><span class="badge">{{ u.role }}</span></td>
+      <td>{{ u.department.department_name if u.department else '—' }}</td>
+      <td>{{ u.created_at.strftime('%d %b %Y %H:%M') if u.created_at else '—' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Create staff account</h2>
+<form method="post" class="card" novalidate>
+  {{ form.hidden_tag() }}
+  {{ field(form.full_name, autocomplete="name") }}
+  {{ field(form.email, autocomplete="email") }}
+  {{ field(form.password, autocomplete="new-password") }}
+  {{ field(form.role) }}
+  {{ field(form.department_id) }}
+  {{ form.submit(class="btn") }}
+</form>
+{% endblock %}

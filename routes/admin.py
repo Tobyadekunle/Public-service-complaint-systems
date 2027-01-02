@@ -1,11 +1,12 @@
 from functools import wraps
 
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from forms import ActionForm
-from models import Escalation, db
+from forms import ActionForm, CreateStaffForm, DepartmentForm
+from models import Department, Escalation, User, db
 from services.escalation import ACTIVE_ESCALATION_STATUSES, acknowledge_escalation, escalate_overdue_complaints
+from services.reporting import build_summary, export_complaints_csv
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -93,3 +94,63 @@ def acknowledge(escalation_id):
     if next_filter not in FILTERS:
         next_filter = "active"
     return redirect(url_for("admin.escalations", filter=next_filter))
+
+
+@admin_bp.route("/reports")
+@admin_required
+def reports():
+    return render_template("admin/reports.html", summary=build_summary())
+
+
+@admin_bp.route("/reports/export.csv")
+@admin_required
+def export_csv():
+    return Response(
+        export_complaints_csv(),
+        mimetype="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": 'attachment; filename="complaints-report.csv"',
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@admin_bp.route("/departments", methods=["GET", "POST"])
+@admin_required
+def departments():
+    form = DepartmentForm()
+    if form.validate_on_submit():
+        department = Department(
+            department_name=form.department_name.data.strip(),
+            description=(form.description.data or "").strip() or None,
+        )
+        db.session.add(department)
+        db.session.commit()
+        flash("Department created.", "success")
+        return redirect(url_for("admin.departments"))
+    all_departments = Department.query.order_by(Department.department_name).all()
+    return render_template("admin/departments.html", departments=all_departments, form=form)
+
+
+@admin_bp.route("/users", methods=["GET", "POST"])
+@admin_required
+def users():
+    form = CreateStaffForm()
+    all_departments = Department.query.order_by(Department.department_name).all()
+    form.department_id.choices = [(0, "— None (admin only) —")] + [
+        (d.id, d.department_name) for d in all_departments
+    ]
+    if form.validate_on_submit():
+        user = User(
+            full_name=form.full_name.data.strip(),
+            email=form.email.data.strip().lower(),
+            role=form.role.data,
+            department_id=form.department_id.data if form.role.data == "officer" else None,
+        )
+        user.set_password(form.password.data)
+        db.session.add(user)
+        db.session.commit()
+        flash(f"Account created for {user.email}.", "success")
+        return redirect(url_for("admin.users"))
+    all_users = User.query.order_by(User.role, User.full_name).all()
+    return render_template("admin/users.html", users=all_users, form=form)
